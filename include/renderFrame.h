@@ -54,6 +54,7 @@ bool startRendering();
 void addRenderCommand(RenderCommand reco);
 void sortRenderCommands();
 void sendRenderFrame();
+void setRenderFD(int fd);
 
 void windowResizeCallback(int sig);
 

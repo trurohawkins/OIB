@@ -8,6 +8,7 @@ int counts[MAX_RENDER_LAYERS+1];
 atomic_int renderWriteIndex;
 atomic_int renderReadIndex;
 atomic_int renderActiveIndex;
+int renderFD = -1;
 
 atomic_int newRender = 0;
 atomic_int windowResized = 0;
@@ -85,15 +86,22 @@ void sortRenderCommands() {
 }
 
 void sendRenderFrame() {
+	if (renderFD < 0) {
+		return;
+	}
 	sortRenderCommands();
 	atomic_store_explicit(&renderWriteIndex, currentFrame, memory_order_release);
 	//signal redraw
 	atomic_store_explicit(&newRender, 1, memory_order_release);
 	uint64_t v = 1;
-	if (write(outputPoll.handler.fd, &v, sizeof(v)) == -1) {
+	if (write(renderFD, &v, sizeof(v)) == -1) {
 		perror("send render frame write outpoll fd");
 	}
 	currentFrame = -1;
+}
+
+void setRenderFD(int fd) {
+	renderFD = fd;
 }
 
 void windowResizeCallback(int sig) {
